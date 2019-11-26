@@ -1,0 +1,9 @@
+# Download data
+
+# Indlæs i PostgreSQL
+
+# Danske vejskilte navne
+Mapillarys [https://www.mapillary.com/developer/api-documentation/#traffic-signs trafikskilte navne] er på engelsk. For at gøre brugen af trafikskilte datasættet lettere er der påbegyndt en dansk oversættelse samt den officielle danske tavlekode betegnelse. Eksempel 'regulatory--keep-right-g1' er på dansk 'Påbudt passage højre om D 15'. Oversættelsen kan hentes i denne her [https://github.com/regiongis/MapillaryEastDK/blob/master/danish_traffic_translation.csv CSV fil]
+
+
+# Forespørgsler
