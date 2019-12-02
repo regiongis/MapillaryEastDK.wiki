@@ -15,4 +15,101 @@ FROM proj_mapillary.trafikskilte_ballerup_2019_11_01, proj_mapillary.mapillary_t
 -- Vælg i SELECT gid kolonne først så undgår man QGIS problem med unik-nøgle for et VIEW i DB-manager
 ```
 
+*SQL sandkasse for trafikskilte
+Eksempler på SQL søgninger med Mapillary trafikskiltedata fra Ballerup og forespørgsler i andre datasæt.
 
+```sql
+-- Hvilke tavlekode kategorier er der flest trafikskilte i fx antal forbudstavler i alt
+SELECT tavlekode_kategori, COUNT(tavlekode_kategori)
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY tavlekode_kategori
+ORDER BY COUNT(tavlekode_kategori) DESC;
+
+-- Hvilken slags trafikskilte er der flest af fx hvor mange 'A 39 Vejarbejde' er der
+SELECT dansk_tavlekode, COUNT(dansk_tavlekode), tavlekode, tavlekode_kategori, value
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY dansk_tavlekode, tavlekode_kategori, tavlekode, value
+ORDER BY COUNT(dansk_tavlekode) DESC;
+
+-- Hvilke trafikskilte er der flest af i postnummer 2760 Måløv
+SELECT dansk_tavlekode, COUNT(dansk_tavlekode), tavlekode, tavlekode_kategori
+FROM proj_mapillary.trafikskilte_med_tavlekode, _00_grundkort._00_02_postnummer
+WHERE ST_Within (proj_mapillary.trafikskilte_med_tavlekode.geom,  _00_grundkort._00_02_postnummer.the_geom) AND postnr_fra = '2760'
+GROUP BY dansk_tavlekode, tavlekode_kategori, tavlekode
+ORDER BY COUNT(dansk_tavlekode) DESC;
+
+-- Vis alle advarselstavler i postnummer 2740 Skovlunde
+SELECT dansk_tavlekode, tavlekode, tavlekode_kategori
+FROM proj_mapillary.trafikskilte_med_tavlekode, _00_grundkort._00_02_postnummer
+WHERE ST_Within (proj_mapillary.trafikskilte_med_tavlekode.geom,  _00_grundkort._00_02_postnummer.the_geom) AND postnr_fra = '2740' AND tavlekode_kategori = 'advarselstavle'
+ORDER BY tavlekode ASC;
+
+-- Vis alle forbudstavler i Pederstrup Sogn
+SELECT dansk_tavlekode, tavlekode, tavlekode_kategori
+FROM proj_mapillary.trafikskilte_med_tavlekode, _00_grundkort._00_02_sogn
+WHERE ST_Within (proj_mapillary.trafikskilte_med_tavlekode.geom,  _00_grundkort._00_02_sogn.the_geom) AND sognekode = '9089' AND tavlekode_kategori = 'forbudstavle'
+ORDER BY tavlekode ASC;
+
+-- Hvor mange trafikskilte er der per km2 i Ballerup Kommune
+SELECT COUNT(value) / 34.09 AS antal_skilte_per_km2 
+FROM proj_mapillary.trafikskilte_med_tavlekode;
+
+-- Vis top 20 af trafikskilte som Mapillarys algoritmer har fanget objektet flest gange i mht antal billeder
+SELECT dansk_tavlekode, n_img_det
+FROM proj_mapillary.trafikskilte_med_tavlekode
+ORDER BY n_img_det DESC
+LIMIT 20;
+
+
+-- Vis top 50 trafikskilte som har længst antal dage mellem det først blev set og så sidste gang det blev set
+SELECT dansk_tavlekode, tavlekode, last_seen - first_seen AS dage, n_img_det, first_seen, last_seen
+FROM proj_mapillary.trafikskilte_med_tavlekode
+ORDER BY dage DESC
+LIMIT 50;
+
+-- Vis hvilke A 39 vejarbejde skilte som der har stået længst tid - OBS kan være vejarbejde af flere perioder og ikke kun en
+SELECT dansk_tavlekode,tavlekode, last_seen - first_seen AS dage, first_seen, last_seen, image_keys, n_img_det
+FROM proj_mapillary.trafikskilte_med_tavlekode 
+WHERE tavlekode = 'A 39'
+ORDER BY  dage  DESC;
+
+-- Vis hvilke trafikskilte der første gang blev set i 2016 af Mapillarys algoritmer
+SELECT dansk_tavlekode, tavlekode, first_seen, last_seen
+FROM proj_mapillary.trafikskilte_med_tavlekode
+WHERE first_seen > '2015-12-31' AND first_seen < '2017-01-01'
+ORDER BY first_seen ASC;
+
+-- Hvilke tavlekategorier blev der spottet flest af første gang i 2017
+SELECT tavlekode_kategori, COUNT(tavlekode_kategori)
+FROM proj_mapillary.trafikskilte_med_tavlekode
+WHERE first_seen > '2016-12-31' AND first_seen < '2018-01-01'
+GROUP BY tavlekode_kategori
+ORDER BY COUNT(tavlekode_kategori) DESC;
+
+-- Hvilke trafikskilte er først set i maj 2018 eller sidst set i maj 2018 i postnummer 2760 Måløv
+SELECT dansk_tavlekode,  tavlekode, first_seen, last_seen
+FROM proj_mapillary.trafikskilte_med_tavlekode, _00_grundkort._00_02_postnummer
+WHERE (first_seen > '2018-04-30' AND first_seen < '2018-06-01' OR last_seen > '2018-04-30' AND last_seen < '2018-06-01') AND ST_Within(proj_mapillary.trafikskilte_med_tavlekode.geom,  _00_grundkort._00_02_postnummer.the_geom) AND postnr_fra = '2760'
+ORDER BY first_seen ASC;
+
+
+-- Vis hvilke nye trafikskilte som Mapillarys algoritmer har fundet efter 29. juni 2019 og hvor Mapillary bruger neogeografen har taget billederne
+SELECT value, dansk_tavlekode, tavlekode, first_seen, last_seen,tavlekode_kategori, uniq_users  
+FROM proj_mapillary.trafikskilte_med_tavlekode 
+WHERE first_seen > '2019-06-29' AND uniq_users ILIKE '%TXDkLFIbQaZqoj_1TQ07gw%'
+ORDER BY first_seen ASC;
+
+-- trafikskilte fundet efter 29. juni 2019 og ordnet efter gruppeoptælling og Mapillary bruger neogeografen
+SELECT dansk_tavlekode, COUNT(dansk_tavlekode), tavlekode, tavlekode_kategori
+FROM proj_mapillary.trafikskilte_med_tavlekode
+WHERE first_seen > '2019-06-29' AND uniq_users ILIKE '%TXDkLFIbQaZqoj_1TQ07gw%'
+GROUP BY dansk_tavlekode, tavlekode_kategori, tavlekode, value
+ORDER BY COUNT(dansk_tavlekode) DESC;
+
+-- Vis hvilke trafiksskilte som er blevet set før 30. juni 2019 som er blevet genset i Mapillary billeder taget efter 29. juni 2019 og hvor Mapillary bruger neogeografen har taget billederne.
+SELECT value, dansk_tavlekode, tavlekode, last_seen - first_seen AS dage, last_seen, first_seen, n_img_det, uniq_users, tavlekode_kategori 
+FROM proj_mapillary.trafikskilte_med_tavlekode
+WHERE first_seen < '2019-06-30' AND last_seen > '2019-06-29' AND uniq_users ILIKE '%TXDkLFIbQaZqoj_1TQ07gw%'
+ORDER BY dage DESC; 
+```
+Alle ovenstående SQL søgninger kan afvikles i QGIS DB-styring i SQL vinduet. 
