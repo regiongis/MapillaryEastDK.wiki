@@ -15,7 +15,7 @@ FROM proj_mapillary.trafikskilte_ballerup_2019_11_01, proj_mapillary.mapillary_t
 -- Vælg i SELECT gid kolonne først så undgår man QGIS problem med unik-nøgle for et VIEW i DB-manager
 ```
 
-#SQL sandkasse for trafikskilte
+# SQL sandkasse for trafikskilte
 Eksempler på SQL søgninger med Mapillary trafikskiltedata fra Ballerup og forespørgsler i andre datasæt.
 
 ```sql
