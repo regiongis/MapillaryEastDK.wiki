@@ -71,6 +71,29 @@ SELECT dansk_tavlekode, n_img_det
 FROM proj_mapillary.trafikskilte_med_tavlekode
 ORDER BY n_img_det DESC
 LIMIT 20;
+-- Hvilken ugedag har algoritmerne fanget flest trafikskilte første gang
+SELECT first_seen_ugedag AS ugedag, COUNT(first_seen_ugedag) AS antal_skilte
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY first_seen_ugedag 
+ORDER BY COUNT(first_seen_ugedag) DESC;
+
+-- Hvilken ugedag har algoritmerne fanget flest trafikskilte sidste gang
+SELECT last_seen_ugedag AS ugedag, COUNT(last_seen_ugedag) AS antal_skilte
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY last_seen_ugedag 
+ORDER BY COUNT(last_seen_ugedag) DESC;
+
+-- Hvilken måned har algoritmerne fanget flest trafikskilte første gang
+SELECT first_seen_maaned AS maaned, COUNT(first_seen_maaned) AS antal_skilte
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY first_seen_maaned 
+ORDER BY COUNT(first_seen_maaned) DESC;
+
+-- Hvilken måned har algoritmerne fanget flest trafikskilte sidste gang
+SELECT last_seen_maaned AS maaned, COUNT(last_seen_maaned) AS antal_skilte
+FROM proj_mapillary.trafikskilte_med_tavlekode
+GROUP BY last_seen_maaned 
+ORDER BY COUNT(last_seen_maaned) DESC;
 
 
 -- Vis top 50 trafikskilte som har længst antal dage mellem det først blev set og så sidste gang det blev set
