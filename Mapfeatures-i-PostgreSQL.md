@@ -14,6 +14,18 @@ FROM proj_mapillary.trafikskilte_ballerup_2019_11_01, proj_mapillary.mapillary_t
  WHERE  proj_mapillary.trafikskilte_ballerup_2019_11_01.value=proj_mapillary.mapillary_tavlekode.mapillary_api_name
 -- Vælg i SELECT gid kolonne først så undgår man QGIS problem med unik-nøgle for et VIEW i DB-manager
 ```
+Hvis man ønsker at få ugedag, måned og år med som kolonner, så trækkes disse fra timestamp i Mapillary data fx '2018-11-02 14:50:51' - Så kan et VIEW laves således
+```sql
+-- Hvis man ønsker at få ugedage, måneder og år med i sit VIEW. Disse værdier dannes fra Mapillarys timestamp data som bruger ISO 8601 for dato og tid fx '2018-11-02 14:50:51'
+CREATE OR REPLACE VIEW proj_mapillary.trafikskilte_med_tavlekode AS
+SELECT gid, value, dansk_tavlekode, tavlekode_kategori, tavlekode, first_seen, last_seen, direction, n_img_det, uniq_users, image_keys, geom,
+to_char(first_seen, 'Day') AS first_seen_ugedag, to_char(first_seen, 'Month') AS first_seen_maaned, EXTRACT(YEAR FROM first_seen) AS first_seen_aar,
+to_char(last_seen, 'Day') AS last_seen_ugedag, to_char(last_seen, 'Month') AS last_seen_maaned, EXTRACT(YEAR FROM last_seen) AS last_seen_aar 
+FROM proj_mapillary.trafikskilte_ballerup_2019_12_04, proj_mapillary.mapillary_tavlekode
+ WHERE  proj_mapillary.trafikskilte_ballerup_2019_12_04.value=proj_mapillary.mapillary_tavlekode.mapillary_api_name; 
+</syntaxhighlight>
+```
+
 
 # SQL sandkasse for trafikskilte
 Eksempler på SQL søgninger med Mapillary trafikskiltedata fra Ballerup og forespørgsler i andre datasæt.
